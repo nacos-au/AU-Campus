@@ -75,5 +75,5 @@ export const ROLE_SUMMARIES: Record<Role, string> = {
   editor:
     "Everything a writer can do, plus approve articles assigned to them, feature and unpublish, manage sections, paid editions, ads, talent, and forums, and promote readers to writers. Own articles need another editor — unless they are the only editor.",
   admin:
-    "Everything an editor can do, plus assign any newsroom role, reassign articles, and view sales. Own articles need another editor — unless they are the only admin/editor.",
+    "Ops role via Admin Mode: team, sales, and reassignment. Not a review desk — articles are never auto-assigned to admin accounts. Keep a base desk role of editor if you also review.",
 };

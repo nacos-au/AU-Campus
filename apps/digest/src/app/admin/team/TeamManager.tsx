@@ -308,7 +308,7 @@ export function TeamManager({
     <div>
       <PageHeader
         title="Team"
-        description={`${people.length} ${people.length === 1 ? "person" : "people"} in the newsroom. Change roles inline; remove members from the row menu.`}
+        description={`${people.length} ${people.length === 1 ? "person" : "people"} in the newsroom. Desk roles are reader, writer, and editor — reviews only go to editors. Admin is ops (with Admin Mode); it does not receive article assignments.`}
       />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
