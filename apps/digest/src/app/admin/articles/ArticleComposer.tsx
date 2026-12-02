@@ -34,6 +34,7 @@ import type {
   RevisionPayload,
   Section,
 } from "@/lib/types";
+import { ArticleActionsMenu } from "@/components/admin/ArticleActionsMenu";
 import { ShareDraftPanel } from "./ShareDraftPanel";
 
 const EMPTY_DOC = { type: "doc", content: [] };
@@ -734,19 +735,22 @@ export function ArticleComposer({
           >
             {saveDraft.isPending ? "Saving…" : "Save"}
           </button>
-          {digestFeatures.draftShare &&
-            article?.id &&
-            article.status !== "published" &&
-            article.status !== "withdrawn" &&
-            article.status !== "archived" && (
-              <button
-                type="button"
-                onClick={() => setShowShare(true)}
-                className="border border-rule-dark px-3 py-1.5 text-xs font-semibold uppercase tracking-wider hover:border-ink"
-              >
-                Share
-              </button>
-            )}
+          {article?.id && (
+            <ArticleActionsMenu
+              status={article.status}
+              onShare={
+                digestFeatures.draftShare ? () => setShowShare(true) : undefined
+              }
+              actions={[
+                {
+                  id: "feedback",
+                  label: "Feedback",
+                  href: `/admin/review/${article.id}`,
+                },
+              ]}
+              buttonClassName="inline-flex h-8 w-8 items-center justify-center border border-rule-dark text-ink-soft hover:border-ink hover:text-ink"
+            />
+          )}
           <button
             onClick={() => setPreview((v) => !v)}
             className="border border-ink px-3 py-1.5 text-xs font-semibold uppercase tracking-wider hover:bg-ink hover:text-paper"

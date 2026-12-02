@@ -23,7 +23,10 @@ import {
   FeedbackEditor,
   type FeedbackEditorHandle,
 } from "@/components/FeedbackEditor";
+import { ArticleActionsMenu } from "@/components/admin/ArticleActionsMenu";
+import { ShareDraftPanel } from "@/app/admin/articles/ShareDraftPanel";
 import { IconMoreVertical } from "@/components/icons";
+import { digestFeatures } from "@/lib/features";
 import {
   applyReviewHighlights,
   captureAnchorFromSelection,
@@ -111,6 +114,7 @@ export function ReviewClient({
   const [iconPop, setIconPop] = useState<IconPopover | null>(null);
   const [missedIds, setMissedIds] = useState<string[]>([]);
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
+  const [showShare, setShowShare] = useState(false);
   const hashHandled = useRef(false);
   const { confirm } = useConfirm();
 
@@ -715,6 +719,26 @@ export function ReviewClient({
             {isRevision ? "Edit · " : ""}
             {STATE_LABELS[state] ?? state}
           </span>
+          {(isAuthor || canReview || assignedEditorIsMe) && (
+            <ArticleActionsMenu
+              status={state}
+              onShare={
+                digestFeatures.draftShare ? () => setShowShare(true) : undefined
+              }
+              actions={
+                canEditBody
+                  ? [
+                      {
+                        id: "edit-composer",
+                        label: "Open composer",
+                        href: `/admin/articles/${articleId}/edit`,
+                      },
+                    ]
+                  : []
+              }
+              buttonClassName="inline-flex h-7 w-7 items-center justify-center border border-rule-dark text-ink-soft hover:border-ink hover:text-ink"
+            />
+          )}
           {canReview && (
             <span className="text-ink-soft">
               Select text in the story to attach a comment to it.
@@ -1240,6 +1264,14 @@ export function ReviewClient({
           </Link>
         )}
       </aside>
+
+      <ShareDraftPanel
+        articleId={articleId}
+        articleTitle={content.title}
+        userId={userId}
+        open={showShare}
+        onClose={() => setShowShare(false)}
+      />
     </div>
   );
 }

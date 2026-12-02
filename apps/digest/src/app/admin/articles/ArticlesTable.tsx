@@ -8,6 +8,8 @@ import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { articlePublicPath } from "@/lib/articles";
+import { ArticleActionsMenu } from "@/components/admin/ArticleActionsMenu";
+import { ShareDraftPanel } from "./ShareDraftPanel";
 import { digestFeatures, isPublicSectionSlug } from "@/lib/features";
 import type { ArticleStatus, ArticleWithMeta, Section } from "@/lib/types";
 
@@ -86,6 +88,7 @@ export function ArticlesTable({
       : "all"
   );
   const [error, setError] = useState<string | null>(null);
+  const [shareArticle, setShareArticle] = useState<{ id: string; title: string } | null>(null);
   const { confirm } = useConfirm();
 
   const { data: articles = [], isLoading } = useQuery({
@@ -596,6 +599,41 @@ export function ArticlesTable({
                     </Link>
                   )}
 
+                  {(mine || collab || isStaff) && (
+                    <ArticleActionsMenu
+                      status={eff.status}
+                      onShare={
+                        digestFeatures.draftShare
+                          ? () =>
+                              setShareArticle({
+                                id: a.id,
+                                title: a.title || "Untitled",
+                              })
+                          : undefined
+                      }
+                      actions={[
+                        ...(a.status !== "draft" || eff.revision
+                          ? [
+                              {
+                                id: "feedback",
+                                label: review ? "Review" : "Feedback",
+                                href: `/admin/review/${a.id}`,
+                              },
+                            ]
+                          : []),
+                        ...(a.status === "published"
+                          ? [
+                              {
+                                id: "view",
+                                label: "View live",
+                                href: articlePublicPath(a),
+                              },
+                            ]
+                          : []),
+                      ]}
+                    />
+                  )}
+
                   {isAdmin &&
                     a.status === "awaiting_editor" &&
                     a.author_id !== userId && (
@@ -826,6 +864,16 @@ export function ArticlesTable({
             );
           })}
         </div>
+      )}
+
+      {shareArticle && (
+        <ShareDraftPanel
+          articleId={shareArticle.id}
+          articleTitle={shareArticle.title}
+          userId={userId}
+          open={Boolean(shareArticle)}
+          onClose={() => setShareArticle(null)}
+        />
       )}
     </div>
   );

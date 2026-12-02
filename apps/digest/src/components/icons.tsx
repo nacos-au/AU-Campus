@@ -12,6 +12,7 @@ import {
   Menu,
   MessageCircle,
   Search,
+  Settings,
   Share,
   User,
   X as LucideClose,
@@ -67,6 +68,12 @@ export function IconBookmark({ title, ...props }: IconProps) {
 
 export function IconShare({ title, ...props }: IconProps) {
   return <Share aria-label={title} aria-hidden={title ? undefined : true} {...stroke} {...props} />;
+}
+
+export function IconSettings({ title, ...props }: IconProps) {
+  return (
+    <Settings aria-label={title} aria-hidden={title ? undefined : true} {...stroke} {...props} />
+  );
 }
 
 export function IconMoreHorizontal({ title, ...props }: IconProps) {

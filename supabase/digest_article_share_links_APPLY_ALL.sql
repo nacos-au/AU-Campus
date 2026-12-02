@@ -72,7 +72,11 @@ as $$
     private.is_staff()
     or exists (
       select 1 from public.articles a
-      where a.id = p_article_id and a.author_id = uid
+      where a.id = p_article_id
+        and (
+          a.author_id = uid
+          or a.assigned_editor_id = uid
+        )
     )
   );
 $$;
