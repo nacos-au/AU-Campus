@@ -13,7 +13,11 @@ create index if not exists notifications_comment_idx
   on public.notifications (comment_id)
   where comment_id is not null;
 
--- Keep existing 4-arg callers working; optional comment_id for deep links.
+-- One notify() only. Adding a defaulted 5th arg beside the old 4-arg overload
+-- makes 4-arg calls ambiguous ("function is not unique"). Drop the old one first.
+drop function if exists private.notify(uuid, text, uuid, text);
+
+-- Optional comment_id for deep links; omitted by existing 4-arg callers.
 create or replace function private.notify(
   p_user uuid,
   p_type text,
