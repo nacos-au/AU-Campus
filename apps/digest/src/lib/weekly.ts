@@ -213,3 +213,10 @@ export function isLiveIssue(
   }
   return false;
 }
+
+export function anyLiveWeeklyIssue(
+  issues: Pick<WeeklyIssue, "status" | "scheduled_at">[] | null | undefined,
+  now = new Date()
+): boolean {
+  return (issues ?? []).some((i) => isLiveIssue(i, now));
+}

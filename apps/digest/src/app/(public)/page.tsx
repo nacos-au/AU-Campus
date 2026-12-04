@@ -4,7 +4,6 @@ import { createClient } from "@/lib/supabase/server";
 import { AdSlot } from "@/components/AdSlot";
 import { FunFactCloud } from "@/components/FunFactCloud";
 import { WeatherPanel } from "@/components/WeatherPanel";
-import { WordOfTheDay } from "@/components/WordOfTheDay";
 import {
   CompactStory,
   LeadStory,
@@ -12,13 +11,12 @@ import {
   StoryCard,
 } from "@/components/stories";
 import { ARTICLE_PUBLIC_SELECT } from "@/lib/articles";
-import { todaysFact, todaysWord } from "@/lib/campus-lore";
+import { todaysFact } from "@/lib/campus-lore";
 import { digestFeatures, isPublicSectionSlug } from "@/lib/features";
 import { fetchCampusWeather } from "@/lib/weather";
 import type {
   ArticleWithMeta,
   CampusFact,
-  CampusWord,
   FrontPageSlot,
   Section,
 } from "@/lib/types";
@@ -32,7 +30,6 @@ export default async function HomePage() {
     { data: sectionsData },
     { data: slotsData },
     { data: factsData },
-    { data: wordsData },
     weather,
   ] = await Promise.all([
       supabase
@@ -52,17 +49,10 @@ export default async function HomePage() {
         .eq("active", true)
         .order("sort_order")
         .order("created_at"),
-      supabase
-        .from("campus_words")
-        .select("*")
-        .eq("active", true)
-        .order("sort_order")
-        .order("created_at"),
       fetchCampusWeather(),
     ]);
 
   const fact = todaysFact((factsData ?? []) as CampusFact[]);
-  const word = todaysWord((wordsData ?? []) as CampusWord[]);
 
   const articles = (articlesData ?? []) as unknown as ArticleWithMeta[];
   const byId = new Map(articles.map((a) => [a.id, a]));
@@ -304,18 +294,6 @@ export default async function HomePage() {
         );
       })}
 
-      {word && (
-        <section className="mt-14 border-t border-rule pt-8">
-          <div className="mx-auto max-w-sm">
-            <WordOfTheDay
-              word={word}
-              label={t("wordOfTheDay")}
-              revealLabel={t("tapForMeaning")}
-              compact
-            />
-          </div>
-        </section>
-      )}
     </div>
   );
 }

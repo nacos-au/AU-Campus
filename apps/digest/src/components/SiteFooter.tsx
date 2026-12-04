@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { digestFeatures, isPublicSectionSlug } from "@/lib/features";
 import { site } from "@/lib/site";
+import { showPublicWeeklyNav } from "@/lib/weekly-nav";
 import type { Section } from "@/lib/types";
 import {
   IconFacebook,
@@ -84,8 +85,11 @@ function PartnershipMark({
 }
 
 export async function SiteFooter() {
-  const t = await getTranslations("footer");
-  const supabase = await createClient();
+  const [t, supabase, showWeekly] = await Promise.all([
+    getTranslations("footer"),
+    createClient(),
+    showPublicWeeklyNav(),
+  ]);
   const { data } = await supabase.from("sections").select("*").order("position");
   const sections = ((data ?? []) as Section[]).filter((s) =>
     isPublicSectionSlug(s.slug)
@@ -152,7 +156,7 @@ export async function SiteFooter() {
           </Column>
 
           <Column heading={t("account")}>
-            {digestFeatures.weekly && (
+            {showWeekly && (
               <FooterLink href="/weekly">{t("weeklyIssue")}</FooterLink>
             )}
             <FooterLink href="/login">{t("signIn")}</FooterLink>

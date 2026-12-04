@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { canUseAdminMode, getSessionProfile, hasRole } from "@/lib/auth";
 import { signOut } from "@/app/(auth)/actions";
 import { digestFeatures, isPublicSectionSlug } from "@/lib/features";
+import { showPublicWeeklyNav } from "@/lib/weekly-nav";
 import { exitAdminModeAction } from "@/app/actions/admin-mode";
 import type { Section } from "@/lib/types";
 import { AdminModeBanner } from "./AdminModeBanner";
@@ -19,11 +20,12 @@ import { WeatherBadge } from "./WeatherBadge";
 import { SiteMasthead } from "./SiteMasthead";
 
 export async function SiteHeader() {
-  const [t, locale, { user, profile }, supabase] = await Promise.all([
+  const [t, locale, { user, profile }, supabase, showWeekly] = await Promise.all([
     getTranslations("nav"),
     getLocale(),
     getSessionProfile(),
     createClient(),
+    showPublicWeeklyNav(),
   ]);
 
   const isWriter = hasRole(profile, "writer");
@@ -53,7 +55,7 @@ export async function SiteHeader() {
       ? [{ href: "/talent", label: t("talent") }]
       : []),
     ...(digestFeatures.forum ? [{ href: "/forum", label: t("forum") }] : []),
-    ...(digestFeatures.weekly
+    ...(showWeekly
       ? [{ href: "/weekly", label: t("weeklyIssue"), accent: true }]
       : digestFeatures.printEditions
         ? [{ href: "/editions", label: t("editions"), accent: true }]
@@ -78,6 +80,7 @@ export async function SiteHeader() {
             signedIn={!!user}
             isWriter={isWriter}
             adminMode={elevated}
+            showWeekly={showWeekly}
             signOutAction={signOut}
             weatherSlot={<WeatherBadge />}
           />
@@ -117,7 +120,7 @@ export async function SiteHeader() {
 
         <div className="flex items-center justify-between gap-3 px-4 pb-3 pt-1">
           <p className="min-w-0 truncate text-xs font-semibold text-ink">{todayLong}</p>
-          {digestFeatures.weekly && (
+          {showWeekly && (
             <Link
               href="/weekly"
               className="shrink-0 border border-ink px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-ink"
@@ -134,7 +137,7 @@ export async function SiteHeader() {
           <div className="flex flex-col items-start gap-1.5">
             <NavSearch />
             <p className="text-[11px] font-semibold text-ink">{todayLong}</p>
-            {digestFeatures.weekly && (
+            {showWeekly && (
               <Link
                 href="/weekly"
                 className="text-[11px] font-bold uppercase tracking-wider text-accent hover:text-accent-hover"
@@ -164,7 +167,7 @@ export async function SiteHeader() {
                 {t("admin")}
               </Link>
             )}
-            {digestFeatures.weekly && (
+            {showWeekly && (
               <Link
                 href="/weekly"
                 className="bg-accent px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-white hover:bg-accent-hover transition-colors"

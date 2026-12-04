@@ -10,7 +10,10 @@ export const digestFeatures = {
   /** Article discussions — kill switch for the whole site. */
   comments: true,
   adsenseFallback: false,
+  /** Weekly feature stays on for newsroom; public nav only when a live issue exists. */
   weekly: true,
+  /** Word of the Day — paused on the public homepage for now. */
+  wordOfTheDay: false,
   /** Ads paused for now — AdSlots and advertise links stay gated off. */
   manualAds: false,
   breakingNews: true,

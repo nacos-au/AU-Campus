@@ -28,6 +28,8 @@ type Props = {
   signedIn: boolean;
   isWriter: boolean;
   adminMode?: boolean;
+  /** Live weekly issue exists — show reader link. */
+  showWeekly?: boolean;
   signOutAction: () => Promise<void>;
   /** Server-rendered weather badge opposite the close control. */
   weatherSlot?: ReactNode;
@@ -38,6 +40,7 @@ export function MobileMenu({
   signedIn,
   isWriter,
   adminMode = false,
+  showWeekly = false,
   signOutAction,
   weatherSlot,
 }: Props) {
@@ -155,7 +158,7 @@ export function MobileMenu({
                     </Link>
                   </li>
                 )}
-                {digestFeatures.weekly ? (
+                {showWeekly ? (
                   <li>
                     <Link
                       href="/weekly"
