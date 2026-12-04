@@ -65,6 +65,39 @@ export interface CommentMeta {
   viewer_is_author: boolean;
 }
 
+export type MentionKind = "author" | "collaborator" | "thread";
+
+export interface MentionCandidate {
+  id: string;
+  username: string;
+  display_name: string;
+  avatar_url: string | null;
+  kind: MentionKind;
+}
+
+/** Match @handles in comment bodies (Instagram/X-style usernames). */
+export const MENTION_TOKEN_RE =
+  /(^|[^a-zA-Z0-9._])@([a-z0-9](?:[a-z0-9._]{1,28}[a-z0-9]))/gi;
+
+export function mentionKindLabel(kind: MentionKind): string {
+  if (kind === "author") return "Author";
+  if (kind === "collaborator") return "Co-author";
+  return "In thread";
+}
+
+/** Active @query at caret, if the user is typing a mention. */
+export function mentionQueryAt(
+  value: string,
+  caret: number
+): { start: number; query: string } | null {
+  const before = value.slice(0, Math.max(0, caret));
+  const m = /(?:^|[^a-zA-Z0-9._])@([a-z0-9._]{0,30})$/i.exec(before);
+  if (!m) return null;
+  const at = before.lastIndexOf("@");
+  if (at < 0) return null;
+  return { start: at, query: m[1] ?? "" };
+}
+
 export const REPORT_REASONS = [
   { value: "harassment", label: "Harassment or hate" },
   { value: "threat", label: "Threat or incitement" },

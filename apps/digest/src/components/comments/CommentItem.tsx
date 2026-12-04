@@ -14,8 +14,10 @@ import {
   type CommentMeta,
   type CommentPage,
 } from "@/lib/comments";
+import { CommentBody } from "./CommentBody";
 import { CommentComposer } from "./CommentComposer";
 import { CommentMenu } from "./CommentMenu";
+import { MentionField } from "./MentionField";
 
 function mergeById(prev: CommentData[], next: CommentData[]): CommentData[] {
   const seen = new Set(prev.map((c) => c.id));
@@ -278,9 +280,12 @@ export function CommentItem({
               </p>
             ) : editing ? (
               <form onSubmit={saveEdit}>
-                <textarea
+                <MentionField
+                  articleId={comment.article_id}
+                  parentId={comment.parent_id}
                   value={editBody}
-                  onChange={(e) => setEditBody(e.target.value.slice(0, max))}
+                  maxLength={max}
+                  onValueChange={setEditBody}
                   rows={3}
                   autoFocus
                   className="block w-full resize-y border border-rule-dark bg-white px-3 py-2 text-[15px] leading-relaxed focus:border-ink focus:outline-none"
@@ -328,10 +333,8 @@ export function CommentItem({
                     Awaiting editor review
                   </p>
                 )}
-                {/* Plain text only: links stay inert on purpose. */}
-                <p className="whitespace-pre-wrap break-words text-[15px] leading-relaxed text-ink">
-                  {comment.body}
-                </p>
+                {/* Plain text; only @mentions become links. */}
+                <CommentBody body={comment.body} />
               </>
             )}
           </div>
@@ -379,6 +382,7 @@ export function CommentItem({
               parentId={comment.id}
               replyingTo={comment.author_name}
               replyingToIsAuthor={Boolean(comment.is_author)}
+              replyingToUsername={comment.author_username}
               autoFocus
               onPosted={posted}
               onCancel={() => setReplying(false)}

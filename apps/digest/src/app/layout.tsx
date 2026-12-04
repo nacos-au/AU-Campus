@@ -11,6 +11,7 @@ import { site } from "@/lib/site";
 import { brandOgImage, siteOrigin, socialMetadata } from "@/lib/og";
 import { ConfirmProvider } from "@/components/ConfirmDialog";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
+import { Providers } from "@/components/Providers";
 import "./globals.css";
 
 const franklin = Libre_Franklin({
@@ -57,7 +58,9 @@ export default async function RootLayout({
       <body className="min-h-full flex flex-col">
         <GoogleAnalytics />
         <NextIntlClientProvider>
-          <ConfirmProvider>{children}</ConfirmProvider>
+          <Providers>
+            <ConfirmProvider>{children}</ConfirmProvider>
+          </Providers>
         </NextIntlClientProvider>
       </body>
     </html>

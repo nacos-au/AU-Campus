@@ -2,7 +2,6 @@ import { requireRole, hasRole, canUseAdminMode } from "@/lib/auth";
 import { site } from "@/lib/site";
 import { digestFeatures } from "@/lib/features";
 import { AdminNav, type AdminNavItem } from "@/components/AdminNav";
-import { Providers } from "@/components/Providers";
 import { leaveNewsroomAction } from "@/app/actions/admin-mode";
 
 export default async function AdminLayout({
@@ -46,19 +45,17 @@ export default async function AdminLayout({
   ];
 
   return (
-    <Providers>
-      <AdminNav
-        items={items}
-        masthead={site.masthead}
-        displayName={profile.display_name}
-        avatarUrl={profile.avatar_url}
-        role={deskRole}
-        exitAction={leaveNewsroomAction}
-        canElevate={canElevate}
-        elevated={Boolean(profile.elevated)}
-      >
-        {children}
-      </AdminNav>
-    </Providers>
+    <AdminNav
+      items={items}
+      masthead={site.masthead}
+      displayName={profile.display_name}
+      avatarUrl={profile.avatar_url}
+      role={deskRole}
+      exitAction={leaveNewsroomAction}
+      canElevate={canElevate}
+      elevated={Boolean(profile.elevated)}
+    >
+      {children}
+    </AdminNav>
   );
 }

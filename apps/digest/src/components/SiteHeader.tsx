@@ -12,6 +12,7 @@ import { LanguageLinks } from "./LanguageLinks";
 import { NavSearch } from "./NavSearch";
 import { CategoryNav, type NavItem } from "./CategoryNav";
 import { MobileMenu } from "./MobileMenu";
+import { NotificationBell } from "./NotificationBell";
 import { ProfileMenu } from "./ProfileMenu";
 import { IconUser } from "./icons";
 import { WeatherBadge } from "./WeatherBadge";
@@ -65,7 +66,13 @@ export async function SiteHeader() {
 
       {/* ── Mobile ── */}
       <div className="sticky top-0 z-40 bg-paper md:hidden">
-        <div className="grid grid-cols-[2.5rem_1fr_2.5rem] items-center px-2 pt-2">
+        <div
+          className={`grid items-center px-2 pt-2 ${
+            user
+              ? "grid-cols-[2.5rem_1fr_auto]"
+              : "grid-cols-[2.5rem_1fr_2.5rem]"
+          }`}
+        >
           <MobileMenu
             sections={sections}
             signedIn={!!user}
@@ -83,17 +90,20 @@ export async function SiteHeader() {
           </Link>
 
           {user ? (
-            <ProfileMenu
-              compact
-              email={user.email}
-              displayName={profile?.display_name ?? ""}
-              avatarUrl={profile?.avatar_url}
-              showAdminRole={showAdminRole}
-              signOutAction={signOut}
-              newsroom={isWriter}
-              adminMode={elevated}
-              exitAdminAction={elevated ? exitAdminModeAction : undefined}
-            />
+            <div className="flex items-center justify-end gap-0.5">
+              <NotificationBell />
+              <ProfileMenu
+                compact
+                email={user.email}
+                displayName={profile?.display_name ?? ""}
+                avatarUrl={profile?.avatar_url}
+                showAdminRole={showAdminRole}
+                signOutAction={signOut}
+                newsroom={isWriter}
+                adminMode={elevated}
+                exitAdminAction={elevated ? exitAdminModeAction : undefined}
+              />
+            </div>
           ) : (
             <Link
               href="/login"
@@ -163,17 +173,20 @@ export async function SiteHeader() {
               </Link>
             )}
             {user ? (
-              <ProfileMenu
-                compact
-                email={user.email}
-                displayName={profile?.display_name ?? ""}
-                avatarUrl={profile?.avatar_url}
-                showAdminRole={showAdminRole}
-                signOutAction={signOut}
-                newsroom={isWriter}
-                adminMode={elevated}
-                exitAdminAction={elevated ? exitAdminModeAction : undefined}
-              />
+              <>
+                <NotificationBell />
+                <ProfileMenu
+                  compact
+                  email={user.email}
+                  displayName={profile?.display_name ?? ""}
+                  avatarUrl={profile?.avatar_url}
+                  showAdminRole={showAdminRole}
+                  signOutAction={signOut}
+                  newsroom={isWriter}
+                  adminMode={elevated}
+                  exitAdminAction={elevated ? exitAdminModeAction : undefined}
+                />
+              </>
             ) : (
               <Link
                 href="/login"

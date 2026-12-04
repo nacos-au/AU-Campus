@@ -262,9 +262,11 @@ export interface AppNotification {
   id: string;
   type: string;
   article_id: string | null;
+  comment_id?: string | null;
   body: string;
   read_at: string | null;
   created_at: string;
+  articles?: { slug: string } | null;
 }
 
 export interface RevisionPayload {

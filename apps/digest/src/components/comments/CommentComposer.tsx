@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import {
   COMMENT_LIMITS,
   type CommentData,
   type CommentMeta,
 } from "@/lib/comments";
+import { MentionField } from "./MentionField";
 
 export function CommentComposer({
   articleId,
@@ -16,6 +17,7 @@ export function CommentComposer({
   parentId = null,
   replyingTo = null,
   replyingToIsAuthor = false,
+  replyingToUsername = null,
   autoFocus = false,
   onPosted,
   onCancel,
@@ -26,16 +28,24 @@ export function CommentComposer({
   parentId?: string | null;
   replyingTo?: string | null;
   replyingToIsAuthor?: boolean;
+  /** Prefills `@username` when starting a reply. */
+  replyingToUsername?: string | null;
   autoFocus?: boolean;
   onPosted: (item: CommentData) => void;
   onCancel?: () => void;
 }) {
   const supabase = useMemo(() => createClient(), []);
   const pathname = usePathname();
-  const [body, setBody] = useState("");
+  const seed =
+    parentId && replyingToUsername ? `@${replyingToUsername} ` : "";
+  const [body, setBody] = useState(seed);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    setBody(seed);
+  }, [seed]);
 
   const isReply = parentId !== null;
   const max = isReply ? COMMENT_LIMITS.replyMax : COMMENT_LIMITS.commentMax;
@@ -97,7 +107,7 @@ export function CommentComposer({
       return;
     }
     const item = data as CommentData;
-    setBody("");
+    setBody(seed);
     if (item.status === "held") {
       setNotice(
         "Thanks. Your comment is awaiting editor review. Only you can see it until then."
@@ -131,18 +141,24 @@ export function CommentComposer({
       <label className="sr-only" htmlFor={`composer-${parentId ?? "root"}`}>
         {isReply ? "Write a reply" : "Write a comment"}
       </label>
-      <textarea
+      <MentionField
         id={`composer-${parentId ?? "root"}`}
+        articleId={articleId}
+        parentId={parentId}
         value={body}
-        onChange={(e) => setBody(e.target.value.slice(0, max))}
+        maxLength={max}
+        onValueChange={setBody}
         rows={isReply ? 2 : 3}
         autoFocus={autoFocus}
-        placeholder={isReply ? "Write a reply…" : "Add to the discussion…"}
-        className="block w-full resize-y border border-rule-dark bg-white px-3 py-2.5 text-[15px] leading-relaxed text-ink placeholder:text-ink-soft/70 focus:border-ink focus:outline-none"
+        placeholder={
+          isReply
+            ? "Write a reply… Use @ to tag someone"
+            : "Add to the discussion… Use @ to tag the author or someone in the thread"
+        }
       />
       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <p className="text-xs text-ink-soft">
-          Be respectful.{" "}
+          Be respectful. Type @ to mention.{" "}
           <Link
             href="/guidelines"
             className="underline underline-offset-2 hover:text-ink"

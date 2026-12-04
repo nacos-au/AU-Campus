@@ -5,7 +5,32 @@ import { useMemo, useState } from "react";
 import { Bell } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
+import { commentAnchor } from "@/lib/comments";
 import type { AppNotification } from "@/lib/types";
+
+type NotificationRow = AppNotification & {
+  articles: { slug: string } | { slug: string }[] | null;
+};
+
+function articleSlug(n: NotificationRow): string | null {
+  const a = n.articles;
+  if (!a) return null;
+  if (Array.isArray(a)) return a[0]?.slug ?? null;
+  return a.slug;
+}
+
+function notificationHref(n: NotificationRow): string {
+  const slug = articleSlug(n);
+  if (
+    (n.type === "comment_mention" || n.type === "comment_reply") &&
+    slug
+  ) {
+    if (n.comment_id) return `/article/${slug}#${commentAnchor(n.comment_id)}`;
+    return `/article/${slug}`;
+  }
+  if (n.article_id) return `/admin/review/${n.article_id}`;
+  return "/admin";
+}
 
 export function NotificationBell() {
   const supabase = useMemo(() => createClient(), []);
@@ -18,11 +43,13 @@ export function NotificationBell() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("notifications")
-        .select("id, type, article_id, body, read_at, created_at")
+        .select(
+          "id, type, article_id, comment_id, body, read_at, created_at, articles(slug)"
+        )
         .order("created_at", { ascending: false })
         .limit(20);
       if (error) throw error;
-      return data as AppNotification[];
+      return (data ?? []) as NotificationRow[];
     },
   });
 
@@ -80,7 +107,7 @@ export function NotificationBell() {
                 {items.map((n) => (
                   <li key={n.id}>
                     <Link
-                      href={n.article_id ? `/admin/review/${n.article_id}` : "/admin"}
+                      href={notificationHref(n)}
                       onClick={close}
                       className={`block px-4 py-3 text-sm hover:bg-gray-50 ${
                         n.read_at ? "text-ink-soft" : "font-semibold text-ink"
