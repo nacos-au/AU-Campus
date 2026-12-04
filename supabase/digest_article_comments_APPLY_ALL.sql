@@ -221,6 +221,28 @@ as $$
       join public.profiles rp on rp.id = rc.author_id
       where rc.id = c.reply_to_id
     ),
+    'reply_to_is_author', (
+      exists (
+        select 1
+        from public.article_comments rc
+        where rc.id = c.reply_to_id
+          and rc.author_id is not null
+          and (
+            exists (
+              select 1
+              from public.articles a
+              where a.id = rc.article_id
+                and a.author_id = rc.author_id
+            )
+            or exists (
+              select 1
+              from public.article_collaborators ac
+              where ac.article_id = rc.article_id
+                and ac.user_id = rc.author_id
+            )
+          )
+      )
+    ),
     'author_id', c.author_id,
     'author_name', coalesce(p.display_name, 'Former member'),
     'author_username', p.username,
@@ -465,7 +487,19 @@ begin
     'suspended', v_susp_id is not null,
     'suspended_until', v_susp_until,
     'signed_in', viewer is not null,
-    'staff', coalesce(private.is_digest_editor(viewer), false)
+    'staff', coalesce(private.is_digest_editor(viewer), false),
+    'viewer_is_author', (
+      viewer is not null
+      and (
+        a.author_id = viewer
+        or exists (
+          select 1
+          from public.article_collaborators ac
+          where ac.article_id = a.id
+            and ac.user_id = viewer
+        )
+      )
+    )
   );
 end;
 $$;

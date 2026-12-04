@@ -1,7 +1,9 @@
 -- =============================================================================
 -- Digest: mark article authors (and co-authors) in public comments / replies.
--- Adds is_author to private.comment_to_json so the discussion UI can show an
--- Author tag. Idempotent.
+-- Adds is_author + reply_to_is_author to private.comment_to_json, and
+-- viewer_is_author to get_comment_meta, so discussion can show an Author tag
+-- on the commenter, on "Replying to …", and while the author is composing.
+-- Idempotent.
 -- =============================================================================
 
 create or replace function private.comment_to_json(
@@ -25,6 +27,28 @@ as $$
       from public.article_comments rc
       join public.profiles rp on rp.id = rc.author_id
       where rc.id = c.reply_to_id
+    ),
+    'reply_to_is_author', (
+      exists (
+        select 1
+        from public.article_comments rc
+        where rc.id = c.reply_to_id
+          and rc.author_id is not null
+          and (
+            exists (
+              select 1
+              from public.articles a
+              where a.id = rc.article_id
+                and a.author_id = rc.author_id
+            )
+            or exists (
+              select 1
+              from public.article_collaborators ac
+              where ac.article_id = rc.article_id
+                and ac.user_id = rc.author_id
+            )
+          )
+      )
     ),
     'author_id', c.author_id,
     'author_name', coalesce(p.display_name, 'Former member'),
@@ -90,4 +114,55 @@ as $$
 $$;
 
 comment on function private.comment_to_json(public.article_comments, uuid, boolean) is
-  'Public comment payload; includes is_author for primary and co-authors.';
+  'Public comment payload; includes is_author / reply_to_is_author for primary and co-authors.';
+
+create or replace function public.get_comment_meta(p_article_id uuid)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  viewer uuid := auth.uid();
+  a public.articles;
+  v_susp_id uuid;
+  v_susp_until timestamptz;
+begin
+  select * into a from public.articles where id = p_article_id and status = 'published';
+  if not found then
+    return jsonb_build_object('count', 0, 'locked', true, 'suspended', false);
+  end if;
+
+  if viewer is not null then
+    select s.id, s.until_at into v_susp_id, v_susp_until
+    from public.comment_suspensions s
+    where s.user_id = viewer
+      and s.lifted_at is null
+      and (s.until_at is null or s.until_at > now())
+    order by s.created_at desc
+    limit 1;
+  end if;
+
+  return jsonb_build_object(
+    'count', a.comment_count,
+    'locked', a.comments_locked,
+    'suspended', v_susp_id is not null,
+    'suspended_until', v_susp_until,
+    'signed_in', viewer is not null,
+    'staff', coalesce(private.is_digest_editor(viewer), false),
+    'viewer_is_author', (
+      viewer is not null
+      and (
+        a.author_id = viewer
+        or exists (
+          select 1
+          from public.article_collaborators ac
+          where ac.article_id = a.id
+            and ac.user_id = viewer
+        )
+      )
+    )
+  );
+end;
+$$;

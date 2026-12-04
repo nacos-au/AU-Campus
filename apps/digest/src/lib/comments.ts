@@ -27,6 +27,8 @@ export interface CommentData {
   parent_id: string | null;
   reply_to_id: string | null;
   reply_to_name: string | null;
+  /** True when the person named in "Replying to" is a piece author / co-author. */
+  reply_to_is_author: boolean;
   author_id: string | null;
   author_name: string;
   author_username: string | null;
@@ -59,6 +61,8 @@ export interface CommentMeta {
   suspended_until: string | null;
   signed_in: boolean;
   staff: boolean;
+  /** True when the signed-in viewer is the piece author or a co-author. */
+  viewer_is_author: boolean;
 }
 
 export const REPORT_REASONS = [

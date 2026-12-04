@@ -15,6 +15,7 @@ export function CommentComposer({
   meta,
   parentId = null,
   replyingTo = null,
+  replyingToIsAuthor = false,
   autoFocus = false,
   onPosted,
   onCancel,
@@ -24,6 +25,7 @@ export function CommentComposer({
   /** Set to reply; the DB keeps replies one level deep. */
   parentId?: string | null;
   replyingTo?: string | null;
+  replyingToIsAuthor?: boolean;
   autoFocus?: boolean;
   onPosted: (item: CommentData) => void;
   onCancel?: () => void;
@@ -106,9 +108,24 @@ export function CommentComposer({
 
   return (
     <form onSubmit={submit} className={isReply ? "mt-3" : ""}>
-      {replyingTo && (
-        <p className="mb-1 text-xs text-ink-soft">
-          Replying to <span className="font-semibold text-ink">{replyingTo}</span>
+      {(replyingTo || meta.viewer_is_author) && (
+        <p className="mb-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-ink-soft">
+          {replyingTo && (
+            <span>
+              Replying to{" "}
+              <span className="font-semibold text-ink">{replyingTo}</span>
+            </span>
+          )}
+          {replyingTo && replyingToIsAuthor && (
+            <span className="border border-accent/40 px-1.5 py-px text-[10px] font-bold uppercase tracking-wider text-accent">
+              Author
+            </span>
+          )}
+          {meta.viewer_is_author && (
+            <span className="border border-accent/40 px-1.5 py-px text-[10px] font-bold uppercase tracking-wider text-accent">
+              {isReply ? "Replying as author" : "Commenting as author"}
+            </span>
+          )}
         </p>
       )}
       <label className="sr-only" htmlFor={`composer-${parentId ?? "root"}`}>

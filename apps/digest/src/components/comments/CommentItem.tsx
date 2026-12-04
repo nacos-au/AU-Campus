@@ -25,6 +25,14 @@ function mergeById(prev: CommentData[], next: CommentData[]): CommentData[] {
 const actionBtn =
   "inline-flex items-center gap-1.5 py-1 text-xs font-semibold text-ink-soft transition-colors hover:text-ink disabled:cursor-default disabled:opacity-50 disabled:hover:text-ink-soft";
 
+function AuthorTag() {
+  return (
+    <span className="border border-accent/40 px-1.5 py-px text-[10px] font-bold uppercase tracking-wider text-accent">
+      Author
+    </span>
+  );
+}
+
 export function CommentItem({
   comment,
   meta,
@@ -212,11 +220,7 @@ export function CommentItem({
               ) : (
                 <span className="font-semibold text-ink">{comment.author_name}</span>
               )}
-              {comment.is_author && (
-                <span className="border border-accent/40 px-1.5 py-px text-[10px] font-bold uppercase tracking-wider text-accent">
-                  Author
-                </span>
-              )}
+              {comment.is_author && <AuthorTag />}
               {comment.badge && !comment.is_author && (
                 <span className="border border-accent/40 px-1.5 py-px text-[10px] font-bold uppercase tracking-wider text-accent">
                   {comment.badge === "editor" ? "Editor" : "Writer"}
@@ -243,9 +247,12 @@ export function CommentItem({
           </div>
 
           {isReply && comment.reply_to_name && live && (
-            <p className="mt-0.5 text-xs text-ink-soft">
-              Replying to{" "}
-              <span className="font-semibold">{comment.reply_to_name}</span>
+            <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-ink-soft">
+              <span>
+                Replying to{" "}
+                <span className="font-semibold text-ink">{comment.reply_to_name}</span>
+              </span>
+              {comment.reply_to_is_author && <AuthorTag />}
             </p>
           )}
 
@@ -371,6 +378,7 @@ export function CommentItem({
               meta={meta}
               parentId={comment.id}
               replyingTo={comment.author_name}
+              replyingToIsAuthor={Boolean(comment.is_author)}
               autoFocus
               onPosted={posted}
               onCancel={() => setReplying(false)}
