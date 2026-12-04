@@ -233,6 +233,23 @@ as $$
         )
       else null
     end,
+    'is_author', (
+      c.author_id is not null
+      and (
+        exists (
+          select 1
+          from public.articles a
+          where a.id = c.article_id
+            and a.author_id = c.author_id
+        )
+        or exists (
+          select 1
+          from public.article_collaborators ac
+          where ac.article_id = c.article_id
+            and ac.user_id = c.author_id
+        )
+      )
+    ),
     'body', case
       when c.deleted_at is not null or c.status = 'removed' then ''
       else c.body

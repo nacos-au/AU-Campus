@@ -32,6 +32,8 @@ export interface CommentData {
   author_username: string | null;
   author_avatar: string | null;
   badge: CommentBadge | null;
+  /** True when the commenter is the piece author or a listed co-author. */
+  is_author: boolean;
   body: string;
   status: CommentStatus;
   deleted: boolean;

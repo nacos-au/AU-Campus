@@ -212,7 +212,12 @@ export function CommentItem({
               ) : (
                 <span className="font-semibold text-ink">{comment.author_name}</span>
               )}
-              {comment.badge && (
+              {comment.is_author && (
+                <span className="border border-accent/40 px-1.5 py-px text-[10px] font-bold uppercase tracking-wider text-accent">
+                  Author
+                </span>
+              )}
+              {comment.badge && !comment.is_author && (
                 <span className="border border-accent/40 px-1.5 py-px text-[10px] font-bold uppercase tracking-wider text-accent">
                   {comment.badge === "editor" ? "Editor" : "Writer"}
                 </span>
