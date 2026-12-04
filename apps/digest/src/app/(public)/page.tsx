@@ -122,12 +122,13 @@ export default async function HomePage() {
     [lead, ...secondary].filter(Boolean).map((a) => a!.id)
   );
 
+  // Do not exclude heroIds — Breaking must still show if those stories are also lead/secondary.
   const breaking = digestFeatures.breakingNews
     ? fillRail(
         fromSlots("breaking", 5),
         articles.filter((a) => Boolean(a.breaking)),
         5,
-        heroIds
+        new Set()
       )
     : [];
   const topNews = fillRail(
@@ -282,16 +283,23 @@ export default async function HomePage() {
                 {t("moreIn")} {section.name} →
               </Link>
             </div>
-            <div className="grid grid-cols-1 gap-8 sm:grid-cols-3 sm:divide-x sm:divide-rule">
-              <div className="sm:col-span-2 sm:pr-8">
-                <StoryCard article={first} imageAspect="aspect-[4/3] sm:aspect-video" />
+            {more.length === 0 ? (
+              <StoryCard article={first} imageAspect="aspect-[4/3] sm:aspect-video" />
+            ) : (
+              <div className="grid grid-cols-1 gap-8 sm:grid-cols-3 sm:divide-x sm:divide-rule">
+                <div className="sm:col-span-2 sm:pr-8">
+                  <StoryCard
+                    article={first}
+                    imageAspect="aspect-[4/3] sm:aspect-video"
+                  />
+                </div>
+                <div className="space-y-3">
+                  {more.map((a) => (
+                    <ListStory key={a.id} article={a} />
+                  ))}
+                </div>
               </div>
-              <div className="space-y-3">
-                {more.map((a) => (
-                  <ListStory key={a.id} article={a} />
-                ))}
-              </div>
-            </div>
+            )}
           </section>
         );
       })}
