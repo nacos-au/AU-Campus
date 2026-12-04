@@ -40,7 +40,7 @@ export default async function HomePage() {
         .select(ARTICLE_PUBLIC_SELECT)
         .eq("status", "published")
         .order("published_at", { ascending: false })
-        .limit(60),
+        .limit(120),
       supabase.from("sections").select("*").order("position"),
       supabase
         .from("front_page_slots")
@@ -92,27 +92,55 @@ export default async function HomePage() {
       .slice(0, limit);
   }
 
-  const breaking = digestFeatures.breakingNews
-    ? fromSlots("breaking", 5)
-    : [];
-  const topNews = fromSlots("top_news", 5).filter(
-    (a) => !breaking.some((b) => b.id === a.id)
-  );
+  /** Prefer curated slots; fall back to live flags / newest so the rail never goes blank. */
+  function fillRail(
+    curated: ArticleWithMeta[],
+    fallback: ArticleWithMeta[],
+    limit: number,
+    exclude: Set<string>
+  ) {
+    const out: ArticleWithMeta[] = [];
+    const seen = new Set(exclude);
+    for (const pool of [curated, fallback]) {
+      for (const a of pool) {
+        if (seen.has(a.id)) continue;
+        out.push(a);
+        seen.add(a.id);
+        if (out.length >= limit) return out;
+      }
+    }
+    return out;
+  }
+
   const pageOne = fromSlots("page_one", 1)[0] ?? null;
+  // Hero package first so Top News fill does not steal the newest lead.
+  const lead = pageOne ?? articles[0];
+  const secondary = articles
+    .filter((a) => a.id !== lead?.id)
+    .slice(0, 2);
+  const heroIds = new Set(
+    [lead, ...secondary].filter(Boolean).map((a) => a!.id)
+  );
+
+  const breaking = digestFeatures.breakingNews
+    ? fillRail(
+        fromSlots("breaking", 5),
+        articles.filter((a) => Boolean(a.breaking)),
+        5,
+        heroIds
+      )
+    : [];
+  const topNews = fillRail(
+    fromSlots("top_news", 5),
+    [...articles.filter((a) => a.featured), ...articles],
+    5,
+    new Set([...heroIds, ...breaking.map((a) => a.id)])
+  );
 
   const showBreaking = breaking.length > 0;
   const showTopNews = topNews.length > 0;
   const showRail = showBreaking || showTopNews || Boolean(weather);
 
-  const railIds = new Set([...breaking, ...topNews].map((a) => a.id));
-  const mainPool = articles.filter((a) => !railIds.has(a.id));
-  const lead =
-    pageOne && !railIds.has(pageOne.id)
-      ? pageOne
-      : mainPool[0] ?? articles[0];
-  const secondary = mainPool
-    .filter((a) => a.id !== lead?.id)
-    .slice(0, 2);
   const usedIds = new Set(
     [lead, ...secondary, ...breaking, ...topNews]
       .filter(Boolean)
@@ -224,7 +252,8 @@ export default async function HomePage() {
         const highlight = sectionHighlight.get(section.id);
         const inDesk = articles.filter(
           (a) =>
-            a.section_id === section.id || a.sections?.slug === section.slug
+            Number(a.section_id) === Number(section.id) ||
+            a.sections?.slug === section.slug
         );
         // Prefer pieces not already used above; fall back so the desk never
         // looks empty when it has published work.
@@ -232,8 +261,7 @@ export default async function HomePage() {
           (a) => !usedIds.has(a.id) && a.id !== highlight?.id
         );
         const usedInDesk = inDesk.filter(
-          (a) =>
-            usedIds.has(a.id) && a.id !== highlight?.id
+          (a) => usedIds.has(a.id) && a.id !== highlight?.id
         );
         const others = [...unused, ...usedInDesk].slice(
           0,

@@ -202,10 +202,52 @@ export function ArticlesTable({
             "Top News needs a cover photo. Add art in the editor first."
           );
         }
+        const { data: existing, error: slotErr } = await supabase
+          .from("front_page_slots")
+          .select("position, article_id")
+          .eq("kind", "top_news");
+        if (slotErr) throw slotErr;
+        if (existing?.some((s) => s.article_id === vars.id)) {
+          const { error } = await supabase
+            .from("articles")
+            .update({ featured: true })
+            .eq("id", vars.id);
+          if (error) throw error;
+          return;
+        }
+        const used = new Set((existing ?? []).map((s) => s.position));
+        let pos = 1;
+        while (pos <= 5 && used.has(pos)) pos += 1;
+        if (pos > 5) {
+          throw new Error(
+            "Top News is full (5 stories). Clear one on Front page, or unfeature another."
+          );
+        }
+        const { error } = await supabase.rpc("set_front_page_slot", {
+          p_kind: "top_news",
+          p_article_id: vars.id,
+          p_position: pos,
+        });
+        if (error) throw error;
+        return;
+      }
+
+      const { data: slots, error: findErr } = await supabase
+        .from("front_page_slots")
+        .select("position")
+        .eq("kind", "top_news")
+        .eq("article_id", vars.id);
+      if (findErr) throw findErr;
+      for (const s of slots ?? []) {
+        const { error } = await supabase.rpc("clear_front_page_slot", {
+          p_kind: "top_news",
+          p_position: s.position,
+        });
+        if (error) throw error;
       }
       const { error } = await supabase
         .from("articles")
-        .update({ featured: vars.featured })
+        .update({ featured: false })
         .eq("id", vars.id);
       if (error) throw error;
     },
@@ -215,9 +257,53 @@ export function ArticlesTable({
 
   const toggleBreaking = useMutation({
     mutationFn: async (vars: { id: string; breaking: boolean }) => {
+      if (vars.breaking) {
+        const { data: existing, error: slotErr } = await supabase
+          .from("front_page_slots")
+          .select("position, article_id")
+          .eq("kind", "breaking");
+        if (slotErr) throw slotErr;
+        if (existing?.some((s) => s.article_id === vars.id)) {
+          const { error } = await supabase
+            .from("articles")
+            .update({ breaking: true })
+            .eq("id", vars.id);
+          if (error) throw error;
+          return;
+        }
+        const used = new Set((existing ?? []).map((s) => s.position));
+        let pos = 1;
+        while (pos <= 5 && used.has(pos)) pos += 1;
+        if (pos > 5) {
+          throw new Error(
+            "Breaking is full (5 stories). Clear one on Front page first."
+          );
+        }
+        const { error } = await supabase.rpc("set_front_page_slot", {
+          p_kind: "breaking",
+          p_article_id: vars.id,
+          p_position: pos,
+        });
+        if (error) throw error;
+        return;
+      }
+
+      const { data: slots, error: findErr } = await supabase
+        .from("front_page_slots")
+        .select("position")
+        .eq("kind", "breaking")
+        .eq("article_id", vars.id);
+      if (findErr) throw findErr;
+      for (const s of slots ?? []) {
+        const { error } = await supabase.rpc("clear_front_page_slot", {
+          p_kind: "breaking",
+          p_position: s.position,
+        });
+        if (error) throw error;
+      }
       const { error } = await supabase
         .from("articles")
-        .update({ breaking: vars.breaking })
+        .update({ breaking: false })
         .eq("id", vars.id);
       if (error) throw error;
     },
