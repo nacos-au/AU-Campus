@@ -54,15 +54,19 @@ export default async function NewsroomBoardPage() {
             body="Publish the first piece and the board will light up."
           />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[28rem] text-left text-sm">
+          <div className="overflow-x-auto [-webkit-overflow-scrolling:touch]">
+            <table className="w-full min-w-[20rem] text-left text-sm sm:min-w-[28rem]">
               <thead>
                 <tr className="border-b border-rule text-[10px] font-bold uppercase tracking-wider text-ink-soft">
-                  <th className="pb-2 pr-3 font-bold">Rank</th>
-                  <th className="pb-2 pr-3 font-bold">Writer</th>
-                  <th className="pb-2 pr-3 text-right font-bold">Articles</th>
-                  <th className="pb-2 pr-3 text-right font-bold">Likes</th>
-                  <th className="pb-2 text-right font-bold">Saves</th>
+                  <th className="pb-2 pr-2 font-bold sm:pr-3">Rank</th>
+                  <th className="pb-2 pr-2 font-bold sm:pr-3">Writer</th>
+                  <th className="pb-2 pr-2 text-right font-bold sm:pr-3">Articles</th>
+                  <th className="hidden pb-2 pr-3 text-right font-bold sm:table-cell">
+                    Likes
+                  </th>
+                  <th className="hidden pb-2 text-right font-bold sm:table-cell">
+                    Saves
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-rule">
@@ -94,13 +98,13 @@ export default async function NewsroomBoardPage() {
                           name
                         )}
                       </td>
-                      <td className="py-3 pr-3 text-right tabular-nums font-semibold">
+                      <td className="py-3 pr-2 text-right tabular-nums font-semibold sm:pr-3">
                         {r.live_articles}
                       </td>
-                      <td className="py-3 pr-3 text-right tabular-nums text-ink-soft">
+                      <td className="hidden py-3 pr-3 text-right tabular-nums text-ink-soft sm:table-cell">
                         {r.likes_received}
                       </td>
-                      <td className="py-3 text-right tabular-nums text-ink-soft">
+                      <td className="hidden py-3 text-right tabular-nums text-ink-soft sm:table-cell">
                         {r.saves_received}
                       </td>
                     </tr>

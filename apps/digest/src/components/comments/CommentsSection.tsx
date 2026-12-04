@@ -188,7 +188,7 @@ export function CommentsSection({
 
   return (
     <section ref={rootRef} className="mt-10" aria-label="Comments">
-      <div className="flex items-baseline justify-between gap-4 border-t-2 border-ink pt-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 border-t-2 border-ink pt-4">
         <h2 className="font-serif text-2xl font-bold">
           Discussion
           {count > 0 && (
@@ -197,7 +197,7 @@ export function CommentsSection({
             </span>
           )}
         </h2>
-        <div className="flex items-center gap-4 text-xs font-semibold">
+        <div className="flex shrink-0 items-center gap-4 text-xs font-semibold">
           <Link
             href="/guidelines"
             className="text-ink-soft underline underline-offset-2 hover:text-ink"

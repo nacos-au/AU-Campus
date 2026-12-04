@@ -907,20 +907,71 @@ export function ReviewClient({
         )}
       </article>
 
-      {/* Mobile: always-visible path into the comments list */}
+      {/* Mobile: comments shortcut + primary review actions */}
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-rule-dark bg-paper/95 px-3 py-2.5 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] backdrop-blur lg:hidden">
-        <button
-          type="button"
-          onClick={jumpToComments}
-          className="flex w-full items-center justify-between gap-3 px-1 py-1 text-left"
-        >
-          <span className="text-[11px] font-bold uppercase tracking-wider text-ink">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={jumpToComments}
+            className="shrink-0 border border-rule-dark px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider text-ink"
+          >
             Comments
-          </span>
-          <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wider text-accent">
-            View ↓
-          </span>
-        </button>
+          </button>
+          <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto [scrollbar-width:none]">
+            {canMakeLive && (
+              <button
+                type="button"
+                onClick={() => void act("make_live")}
+                disabled={busy}
+                className="shrink-0 bg-green-700 px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider text-white disabled:opacity-50"
+              >
+                Make live
+              </button>
+            )}
+            {canReview && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => void act("approve")}
+                  disabled={busy}
+                  className="shrink-0 bg-green-700 px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider text-white disabled:opacity-50"
+                >
+                  {isRevision ? "Approve" : "Approve & publish"}
+                </button>
+                {!isRevision && (
+                  <button
+                    type="button"
+                    onClick={() => void act("park")}
+                    disabled={busy}
+                    className="shrink-0 border border-sky-700 px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider text-sky-800 disabled:opacity-50"
+                  >
+                    Park
+                  </button>
+                )}
+                {assignedEditorIsMe && (
+                  <button
+                    type="button"
+                    onClick={() => void act("changes")}
+                    disabled={busy}
+                    className="shrink-0 border border-ink px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider disabled:opacity-50"
+                  >
+                    Changes
+                  </button>
+                )}
+              </>
+            )}
+            {isAuthor && canEditBody && (
+              <button
+                type="button"
+                onClick={() => void submitRevisions()}
+                disabled={busy}
+                className="shrink-0 bg-accent px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider text-white disabled:opacity-50"
+              >
+                Submit
+              </button>
+            )}
+          </div>
+        </div>
       </div>
 
       <aside className="pb-20 lg:sticky lg:top-4 lg:self-start lg:pb-0">

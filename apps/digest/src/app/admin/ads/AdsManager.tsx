@@ -141,14 +141,14 @@ export function AdsManager() {
         }
       />
 
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {[
           ["Ad revenue", formatNaira(totals.rev)],
           ["Impressions", totals.imp.toLocaleString()],
           ["Clicks", totals.clk.toLocaleString()],
         ].map(([k, v]) => (
           <div key={k} className="border border-rule p-3 sm:p-4">
-            <p className="font-serif text-xl font-bold sm:text-2xl">{v}</p>
+            <p className="truncate font-serif text-xl font-bold sm:text-2xl">{v}</p>
             <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wide text-ink-soft sm:text-xs">
               {k}
             </p>

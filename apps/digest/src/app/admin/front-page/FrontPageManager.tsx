@@ -156,54 +156,58 @@ export function FrontPageManager() {
                   return (
                     <div
                       key={key}
-                      className="flex flex-wrap items-center gap-2 border-t border-rule pt-3 first:border-t-0 first:pt-0"
+                      className="flex flex-col gap-2 border-t border-rule pt-3 first:border-t-0 first:pt-0 sm:flex-row sm:flex-wrap sm:items-center"
                     >
-                      <span className="w-8 text-xs font-bold text-ink-soft">
-                        #{pos}
-                      </span>
-                      <p className="min-w-0 flex-1 truncate text-sm">
-                        {cur ? titleFor(cur.article_id) : "Empty"}
-                      </p>
-                      <select
-                        className={input + " max-w-xs"}
-                        value={pick[key] ?? ""}
-                        onChange={(e) =>
-                          setPick((p) => ({ ...p, [key]: e.target.value }))
-                        }
-                      >
-                        <option value="">Choose story…</option>
-                        {published.map((a) => (
-                          <option key={a.id} value={a.id}>
-                            {a.title}
-                          </option>
-                        ))}
-                      </select>
-                      <button
-                        type="button"
-                        className={btn.secondary}
-                        disabled={!pick[key] || setSlot.isPending}
-                        onClick={() =>
-                          setSlot.mutate({
-                            kind,
-                            articleId: pick[key],
-                            position: pos,
-                          })
-                        }
-                      >
-                        Set
-                      </button>
-                      {cur && (
-                        <button
-                          type="button"
-                          className={btn.ghost}
-                          disabled={clearSlot.isPending}
-                          onClick={() =>
-                            clearSlot.mutate({ kind, position: pos })
+                      <div className="flex min-w-0 items-center gap-2 sm:flex-1">
+                        <span className="w-8 shrink-0 text-xs font-bold text-ink-soft">
+                          #{pos}
+                        </span>
+                        <p className="min-w-0 flex-1 truncate text-sm">
+                          {cur ? titleFor(cur.article_id) : "Empty"}
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
+                        <select
+                          className={`${input} mt-0 w-full sm:w-auto sm:max-w-xs`}
+                          value={pick[key] ?? ""}
+                          onChange={(e) =>
+                            setPick((p) => ({ ...p, [key]: e.target.value }))
                           }
                         >
-                          Clear
+                          <option value="">Choose story…</option>
+                          {published.map((a) => (
+                            <option key={a.id} value={a.id}>
+                              {a.title}
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          className={btn.secondary}
+                          disabled={!pick[key] || setSlot.isPending}
+                          onClick={() =>
+                            setSlot.mutate({
+                              kind,
+                              articleId: pick[key],
+                              position: pos,
+                            })
+                          }
+                        >
+                          Set
                         </button>
-                      )}
+                        {cur && (
+                          <button
+                            type="button"
+                            className={btn.ghost}
+                            disabled={clearSlot.isPending}
+                            onClick={() =>
+                              clearSlot.mutate({ kind, position: pos })
+                            }
+                          >
+                            Clear
+                          </button>
+                        )}
+                      </div>
                     </div>
                   );
                 })}
@@ -226,60 +230,64 @@ export function FrontPageManager() {
                 return (
                   <div
                     key={sec.id}
-                    className="flex flex-wrap items-center gap-2 border-t border-rule pt-3"
+                    className="flex flex-col gap-2 border-t border-rule pt-3 sm:flex-row sm:flex-wrap sm:items-center"
                   >
-                    <span className="w-28 text-xs font-bold uppercase tracking-wide text-ink-soft">
-                      {sec.name}
-                    </span>
-                    <p className="min-w-0 flex-1 truncate text-sm">
-                      {cur ? titleFor(cur.article_id) : "Empty"}
-                    </p>
-                    <select
-                      className={input + " max-w-xs"}
-                      value={pick[key] ?? ""}
-                      onChange={(e) =>
-                        setPick((p) => ({ ...p, [key]: e.target.value }))
-                      }
-                    >
-                      <option value="">Choose story…</option>
-                      {published
-                        .filter((a) => a.section_id === sec.id)
-                        .map((a) => (
-                          <option key={a.id} value={a.id}>
-                            {a.title}
-                          </option>
-                        ))}
-                    </select>
-                    <button
-                      type="button"
-                      className={btn.secondary}
-                      disabled={!pick[key] || setSlot.isPending}
-                      onClick={() =>
-                        setSlot.mutate({
-                          kind: "section_highlight",
-                          articleId: pick[key],
-                          position: 1,
-                          sectionId: sec.id,
-                        })
-                      }
-                    >
-                      Set
-                    </button>
-                    {cur && (
+                    <div className="flex min-w-0 items-center gap-2 sm:flex-1">
+                      <span className="w-28 shrink-0 text-xs font-bold uppercase tracking-wide text-ink-soft">
+                        {sec.name}
+                      </span>
+                      <p className="min-w-0 flex-1 truncate text-sm">
+                        {cur ? titleFor(cur.article_id) : "Empty"}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
+                      <select
+                        className={`${input} mt-0 w-full sm:w-auto sm:max-w-xs`}
+                        value={pick[key] ?? ""}
+                        onChange={(e) =>
+                          setPick((p) => ({ ...p, [key]: e.target.value }))
+                        }
+                      >
+                        <option value="">Choose story…</option>
+                        {published
+                          .filter((a) => a.section_id === sec.id)
+                          .map((a) => (
+                            <option key={a.id} value={a.id}>
+                              {a.title}
+                            </option>
+                          ))}
+                      </select>
                       <button
                         type="button"
-                        className={btn.ghost}
-                        disabled={clearSlot.isPending}
+                        className={btn.secondary}
+                        disabled={!pick[key] || setSlot.isPending}
                         onClick={() =>
-                          clearSlot.mutate({
+                          setSlot.mutate({
                             kind: "section_highlight",
+                            articleId: pick[key],
+                            position: 1,
                             sectionId: sec.id,
                           })
                         }
                       >
-                        Clear
+                        Set
                       </button>
-                    )}
+                      {cur && (
+                        <button
+                          type="button"
+                          className={btn.ghost}
+                          disabled={clearSlot.isPending}
+                          onClick={() =>
+                            clearSlot.mutate({
+                              kind: "section_highlight",
+                              sectionId: sec.id,
+                            })
+                          }
+                        >
+                          Clear
+                        </button>
+                      )}
+                    </div>
                   </div>
                 );
               })}

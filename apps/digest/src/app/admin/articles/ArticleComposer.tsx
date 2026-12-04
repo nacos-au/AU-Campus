@@ -687,7 +687,7 @@ export function ArticleComposer({
 
   return (
     <div className="-mx-4 -mt-6 sm:-mx-6 sm:-mt-8 lg:-mx-8">
-      <div className="sticky top-0 z-30 flex items-center gap-2 border-b border-rule bg-paper px-3 py-2 sm:px-6 lg:px-8">
+      <div className="sticky top-0 z-30 flex flex-wrap items-center gap-x-2 gap-y-1.5 border-b border-rule bg-paper px-3 py-2 sm:px-6 lg:px-8">
         <Link
           href="/admin/articles?filter=draft"
           className="inline-flex items-center gap-0.5 text-sm text-ink-soft hover:text-ink"
@@ -696,11 +696,11 @@ export function ArticleComposer({
           <ChevronLeft className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden />
           <span className="hidden sm:inline">Drafts</span>
         </Link>
-        <span className="ml-1 inline-flex items-center gap-1.5 rounded-full border border-rule px-2.5 py-0.5 text-[11px] font-semibold text-ink-soft">
+        <span className="inline-flex max-w-[9rem] items-center gap-1.5 truncate rounded-full border border-rule px-2.5 py-0.5 text-[11px] font-semibold text-ink-soft sm:max-w-none">
           {saveDraft.isPending || (notice === "Autosaved" && dirtyRef.current === false) ? (
-            <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
           ) : notice ? (
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
           ) : null}
           {saveDraft.isPending
             ? "Saving…"
@@ -727,7 +727,7 @@ export function ArticleComposer({
             Feedback
           </Link>
         )}
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
           <button
             onClick={() => saveDraft.mutate()}
             disabled={busy || locked}
@@ -753,14 +753,14 @@ export function ArticleComposer({
           )}
           <button
             onClick={() => setPreview((v) => !v)}
-            className="border border-ink px-3 py-1.5 text-xs font-semibold uppercase tracking-wider hover:bg-ink hover:text-paper"
+            className="border border-ink px-2.5 py-1.5 text-xs font-semibold uppercase tracking-wider hover:bg-ink hover:text-paper sm:px-3"
           >
             {preview ? "Edit" : "Preview"}
           </button>
           <button
             onClick={() => setShowSettings(true)}
             disabled={locked}
-            className="bg-accent px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-accent-hover disabled:opacity-40"
+            className="bg-accent px-2.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-accent-hover disabled:opacity-40 sm:px-3"
           >
             Continue
           </button>

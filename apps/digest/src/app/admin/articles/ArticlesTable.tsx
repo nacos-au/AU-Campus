@@ -668,6 +668,43 @@ export function ArticlesTable({
                               },
                             ]
                           : []),
+                        ...(isStaff && a.status === "published"
+                          ? [
+                              {
+                                id: "breaking",
+                                label: a.breaking ? "Unbreak" : "Breaking",
+                                onClick: () =>
+                                  toggleBreaking.mutate({
+                                    id: a.id,
+                                    breaking: !a.breaking,
+                                  }),
+                              },
+                              {
+                                id: "featured",
+                                label: a.featured ? "Unfeature" : "Top News",
+                                onClick: () =>
+                                  toggleFeatured.mutate({
+                                    id: a.id,
+                                    featured: !a.featured,
+                                  }),
+                              },
+                              {
+                                id: "unpublish",
+                                label: "Unpublish",
+                                danger: true,
+                                onClick: async () => {
+                                  if (
+                                    await confirm({
+                                      title: `Unpublish “${a.title}”?`,
+                                      body: "Readers will no longer see this story. It returns to drafts.",
+                                      confirmLabel: "Unpublish",
+                                    })
+                                  )
+                                    unpublish.mutate(a.id);
+                                },
+                              },
+                            ]
+                          : []),
                       ]}
                     />
                   )}
@@ -681,7 +718,7 @@ export function ArticlesTable({
                           if (!e.target.value) return;
                           reassign.mutate({ id: a.id, editorId: e.target.value });
                         }}
-                        className="border border-rule-dark px-2 py-1 text-xs"
+                        className="max-w-full border border-rule-dark px-2 py-1 text-xs sm:max-w-none"
                       >
                         <option value="">Reassign…</option>
                         {editors
@@ -723,7 +760,7 @@ export function ArticlesTable({
                           }
                           moveDesk.mutate({ id: a.id, sectionId: next });
                         }}
-                        className="border border-rule-dark px-2 py-1 text-xs"
+                        className="max-w-full border border-rule-dark px-2 py-1 text-xs sm:max-w-none"
                       >
                         {sections.map((s) => (
                           <option key={s.id} value={s.id}>
@@ -742,7 +779,7 @@ export function ArticlesTable({
                             breaking: !a.breaking,
                           })
                         }
-                        className="border border-accent px-2.5 py-1 text-accent hover:bg-accent hover:text-white transition-colors"
+                        className="hidden border border-accent px-2.5 py-1 text-accent transition-colors hover:bg-accent hover:text-white sm:inline-flex"
                       >
                         {a.breaking ? "Unbreak" : "Breaking"}
                       </button>
@@ -758,7 +795,7 @@ export function ArticlesTable({
                             ? "Add a cover photo before marking Top News"
                             : undefined
                         }
-                        className="border border-ink px-2.5 py-1 hover:bg-ink hover:text-paper transition-colors"
+                        className="hidden border border-ink px-2.5 py-1 transition-colors hover:bg-ink hover:text-paper sm:inline-flex"
                       >
                         {a.featured ? "Unfeature" : "Top News"}
                       </button>
@@ -773,7 +810,7 @@ export function ArticlesTable({
                           )
                             unpublish.mutate(a.id);
                         }}
-                        className="text-ink-soft underline hover:text-ink"
+                        className="hidden text-ink-soft underline hover:text-ink sm:inline"
                       >
                         Unpublish
                       </button>

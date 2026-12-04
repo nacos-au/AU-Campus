@@ -863,9 +863,12 @@ export function WeeklyIssueEditor({
   const [status, setStatus] = useState<WeeklyIssueStatus>("draft");
   const [layout, setLayout] = useState<WeeklyLayout>(() => emptyLayout());
   const [selection, setSelection] = useState<Selection>(null);
-  const [device, setDevice] = useState<Device>("desktop");
+  const [device, setDevice] = useState<Device>("phone");
   const [mode, setMode] = useState<"edit" | "preview">("edit");
   const [focus, setFocus] = useState(false);
+  const [mobilePane, setMobilePane] = useState<"page" | "library" | "inspect">(
+    "page"
+  );
   const [error, setError] = useState<string | null>(null);
   const [saveState, setSaveState] = useState<
     "idle" | "saving" | "saved" | "error"
@@ -887,6 +890,13 @@ export function WeeklyIssueEditor({
   useEffect(() => {
     editingIdRef.current = editingId;
   }, [editingId]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (window.matchMedia("(min-width: 1024px)").matches) {
+      setDevice("desktop");
+    }
+  }, []);
   useEffect(() => {
     layoutRef.current = layout;
   }, [layout]);
@@ -1922,45 +1932,105 @@ export function WeeklyIssueEditor({
     >
       <div className="flex min-h-screen flex-col bg-gray-100 lg:h-screen">
         {/* ── Toolbar ── */}
-        <header className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-rule bg-paper px-3 py-2">
-          <Link
-            href="/admin"
-            className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-ink-soft hover:text-ink"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden />
-            Newsroom
-          </Link>
+        <header className="flex shrink-0 flex-col gap-2 border-b border-rule bg-paper px-3 py-2">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <Link
+              href="/admin"
+              className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-ink-soft hover:text-ink"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden />
+              Newsroom
+            </Link>
 
-          <div className="flex min-w-0 items-center gap-2">
-            <select
-              aria-label="Open issue"
-              className="max-w-[16rem] border border-rule-dark bg-paper px-2 py-1.5 text-xs font-semibold"
-              value={editingId ?? ""}
-              onChange={(e) => {
-                const row = issues.find((i) => i.id === e.target.value);
-                if (row) loadIssue(row);
-              }}
-            >
-              {!editingId ? (
-                <option value="">{`New · ${displayTitle(publishDate || todayIso())}`}</option>
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:flex-none">
+              <select
+                aria-label="Open issue"
+                className="w-full min-w-0 border border-rule-dark bg-paper px-2 py-1.5 text-xs font-semibold sm:w-auto sm:max-w-[16rem]"
+                value={editingId ?? ""}
+                onChange={(e) => {
+                  const row = issues.find((i) => i.id === e.target.value);
+                  if (row) loadIssue(row);
+                }}
+              >
+                {!editingId ? (
+                  <option value="">
+                    {`New · ${displayTitle(publishDate || todayIso())}`}
+                  </option>
+                ) : null}
+                {issues.map((i) => (
+                  <option key={i.id} value={i.id}>
+                    {i.title} · {i.status}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                className={btn.secondary}
+                onClick={() => startNew(issues)}
+              >
+                <Plus className="h-3.5 w-3.5" aria-hidden />
+                <span className="sm:inline">New</span>
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
+              <span className="text-xs text-ink-soft">
+                {saveText}
+                {lastSavedAt && saveState === "saved"
+                  ? ` · ${lastSavedAt.toLocaleTimeString([], {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}`
+                  : ""}
+              </span>
+              <button
+                type="button"
+                className={btn.secondary}
+                disabled={saveState === "saving"}
+                onClick={() => void saveNow(true)}
+                title="Save now (Cmd/Ctrl+S)"
+              >
+                {saveState === "saving" ? "Saving…" : "Save"}
+              </button>
+              {(status === "published" || status === "scheduled") &&
+              editingId ? (
+                <a
+                  href={livePath}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-xs font-semibold underline"
+                >
+                  Live
+                </a>
               ) : null}
-              {issues.map((i) => (
-                <option key={i.id} value={i.id}>
-                  {i.title} · {i.status}
-                </option>
-              ))}
-            </select>
-            <button
-              type="button"
-              className={btn.secondary}
-              onClick={() => startNew(issues)}
-            >
-              <Plus className="h-3.5 w-3.5" aria-hidden />
-              New issue
-            </button>
+              <button
+                type="button"
+                className={`${btn.secondary} hidden sm:inline-flex`}
+                disabled={setIssueStatus.isPending}
+                onClick={() => setIssueStatus.mutate("draft")}
+              >
+                Draft
+              </button>
+              <button
+                type="button"
+                className={`${btn.secondary} hidden sm:inline-flex`}
+                disabled={setIssueStatus.isPending || !scheduledAt}
+                onClick={() => setIssueStatus.mutate("scheduled")}
+              >
+                Schedule
+              </button>
+              <button
+                type="button"
+                className={btn.primary}
+                disabled={setIssueStatus.isPending}
+                onClick={() => setIssueStatus.mutate("published")}
+              >
+                Publish
+              </button>
+            </div>
           </div>
 
-          <div className="mx-auto flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2">
             <div
               role="group"
               aria-label="Mode"
@@ -2000,7 +2070,7 @@ export function WeeklyIssueEditor({
                   aria-label={`${label} preview`}
                   aria-pressed={device === id}
                   onClick={() => setDevice(id)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider ${
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider sm:px-3 ${
                     device === id
                       ? "bg-accent text-white"
                       : "text-ink-soft hover:bg-gray-100"
@@ -2014,7 +2084,7 @@ export function WeeklyIssueEditor({
 
             <button
               type="button"
-              className={btn.ghost}
+              className={`${btn.ghost} hidden lg:inline-flex`}
               onClick={() => setFocus((f) => !f)}
               aria-pressed={focus}
               title="Hide the side panels"
@@ -2026,61 +2096,33 @@ export function WeeklyIssueEditor({
               )}
               {focus ? "Show panels" : "Focus"}
             </button>
-          </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs text-ink-soft">
-              {saveText}
-              {lastSavedAt && saveState === "saved"
-                ? ` · ${lastSavedAt.toLocaleTimeString([], {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}`
-                : ""}
-            </span>
-            <button
-              type="button"
-              className={btn.secondary}
-              disabled={saveState === "saving"}
-              onClick={() => void saveNow(true)}
-              title="Save now (Cmd/Ctrl+S)"
+            <div
+              role="tablist"
+              aria-label="Weekly workspace"
+              className="ml-auto grid grid-cols-3 border border-ink text-[11px] font-bold uppercase tracking-wider lg:hidden"
             >
-              {saveState === "saving" ? "Saving…" : "Save"}
-            </button>
-            {(status === "published" || status === "scheduled") && editingId ? (
-              <a
-                href={livePath}
-                target="_blank"
-                rel="noreferrer"
-                className="text-xs font-semibold underline"
-              >
-                View live
-              </a>
-            ) : null}
-            <button
-              type="button"
-              className={btn.secondary}
-              disabled={setIssueStatus.isPending}
-              onClick={() => setIssueStatus.mutate("draft")}
-            >
-              Draft
-            </button>
-            <button
-              type="button"
-              className={btn.secondary}
-              disabled={setIssueStatus.isPending || !scheduledAt}
-              onClick={() => setIssueStatus.mutate("scheduled")}
-            >
-              Schedule
-            </button>
-            <button
-              type="button"
-              className={btn.primary}
-              disabled={setIssueStatus.isPending}
-              onClick={() => setIssueStatus.mutate("published")}
-            >
-              Publish
-            </button>
+              {(
+                [
+                  ["page", "Page"],
+                  ["library", "Library"],
+                  ["inspect", "Inspect"],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={mobilePane === id}
+                  className={`px-2.5 py-1.5 ${
+                    mobilePane === id ? "bg-ink text-paper" : "hover:bg-gray-100"
+                  }`}
+                  onClick={() => setMobilePane(id)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
         </header>
 
@@ -2093,7 +2135,13 @@ export function WeeklyIssueEditor({
         {/* ── Body: library · canvas · inspector ── */}
         <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
           {!focus ? (
-            <aside className="order-2 w-full shrink-0 border-t border-rule bg-paper p-3 lg:order-1 lg:w-64 lg:overflow-y-auto lg:border-r lg:border-t-0">
+            <aside
+              className={`order-2 w-full shrink-0 border-t border-rule bg-paper p-3 lg:order-1 lg:block lg:w-64 lg:overflow-y-auto lg:border-r lg:border-t-0 ${
+                mobilePane === "library"
+                  ? "block min-h-0 flex-1 overflow-y-auto"
+                  : "hidden"
+              }`}
+            >
               <div
                 role="tablist"
                 aria-label="Library"
@@ -2197,7 +2245,11 @@ export function WeeklyIssueEditor({
             </aside>
           ) : null}
 
-          <main className="order-1 min-w-0 flex-1 overflow-x-hidden px-3 py-6 lg:order-2 lg:overflow-y-auto lg:px-8">
+          <main
+            className={`order-1 min-w-0 flex-1 overflow-x-hidden px-3 py-6 lg:order-2 lg:block lg:overflow-y-auto lg:px-8 ${
+              mobilePane === "page" ? "block" : "hidden"
+            }`}
+          >
             <div className="mx-auto mb-3 flex max-w-[1320px] items-center justify-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-ink-soft">
               <span>
                 {mode === "edit" ? "Editing" : "Draft preview"} ·{" "}
@@ -2218,7 +2270,13 @@ export function WeeklyIssueEditor({
           </main>
 
           {!focus ? (
-            <aside className="order-3 w-full shrink-0 space-y-3 border-t border-rule bg-gray-50 p-3 lg:w-72 lg:overflow-y-auto lg:border-l lg:border-t-0">
+            <aside
+              className={`order-3 w-full shrink-0 space-y-3 border-t border-rule bg-gray-50 p-3 lg:block lg:w-72 lg:overflow-y-auto lg:border-l lg:border-t-0 ${
+                mobilePane === "inspect"
+                  ? "block min-h-0 flex-1 overflow-y-auto"
+                  : "hidden"
+              }`}
+            >
               {issuePanel}
               {selectionPanel}
               {editingId ? (

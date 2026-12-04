@@ -539,7 +539,7 @@ export function CommentsModeration({ isAdmin }: { isAdmin: boolean }) {
               }}
               className="flex flex-wrap items-end gap-3"
             >
-              <label className={`${label} min-w-[14rem] flex-1`}>
+              <label className={`${label} min-w-0 w-full flex-1 sm:min-w-[14rem]`}>
                 Word or phrase
                 <input
                   value={term}

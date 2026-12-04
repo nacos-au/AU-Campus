@@ -118,12 +118,14 @@ export async function SiteHeader() {
           )}
         </div>
 
-        <div className="flex items-center justify-between gap-3 px-4 pb-3 pt-1">
-          <p className="min-w-0 truncate text-xs font-semibold text-ink">{todayLong}</p>
+        <div className="flex items-center justify-between gap-2 px-3 pb-3 pt-1 sm:gap-3 sm:px-4">
+          <p className="min-w-0 truncate text-[11px] font-semibold text-ink sm:text-xs">
+            {todayLong}
+          </p>
           {showWeekly && (
             <Link
               href="/weekly"
-              className="shrink-0 border border-ink px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-ink"
+              className="shrink-0 border border-ink px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-ink sm:px-3 sm:text-[11px]"
             >
               {t("weeklyIssue")}
             </Link>

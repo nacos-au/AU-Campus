@@ -97,7 +97,7 @@ export function SectionsManager() {
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="New section name"
-          className="min-w-[16rem] flex-1 border border-rule-dark px-3 py-2 text-sm focus:border-ink focus:outline-none"
+          className="min-w-0 w-full flex-1 border border-rule-dark px-3 py-2 text-sm focus:border-ink focus:outline-none sm:min-w-[16rem]"
         />
         <button
           onClick={() => create.mutate()}
@@ -130,7 +130,7 @@ export function SectionsManager() {
                   if (next && next !== s.name)
                     rename.mutate({ id: s.id, name: next });
                 }}
-                className="min-w-[10rem] flex-1 border border-transparent px-2 py-1 font-semibold hover:border-rule-dark focus:border-ink focus:outline-none"
+                className="min-w-0 w-full flex-1 border border-transparent px-2 py-1 font-semibold hover:border-rule-dark focus:border-ink focus:outline-none sm:min-w-[10rem]"
               />
               <span className="text-xs uppercase tracking-wider text-ink-soft">
                 /{s.slug}

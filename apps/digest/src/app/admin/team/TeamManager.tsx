@@ -375,8 +375,8 @@ export function TeamManager({
         </div>
       )}
 
-      <div className="mt-4 overflow-x-auto border border-rule bg-paper">
-        <table className="w-full min-w-[720px] text-sm">
+      <div className="mt-4 overflow-x-auto border border-rule bg-paper [-webkit-overflow-scrolling:touch]">
+        <table className="w-full min-w-[36rem] text-sm sm:min-w-[720px]">
           <thead className="border-b border-rule text-[10px] text-ink-soft">
             <tr>
               <SortHeader label="Member" k="member" sort={sort} onSort={onSort} />
@@ -391,7 +391,13 @@ export function TeamManager({
                 onSort={onSort}
                 className="hidden md:table-cell"
               />
-              <SortHeader label="Joined" k="joined" sort={sort} onSort={onSort} />
+              <SortHeader
+                label="Joined"
+                k="joined"
+                sort={sort}
+                onSort={onSort}
+                className="hidden sm:table-cell"
+              />
               <th scope="col" className="w-12 px-2 py-3">
                 <span className="sr-only">Actions</span>
               </th>
@@ -484,7 +490,7 @@ export function TeamManager({
                         <span className="text-ink-soft">—</span>
                       )}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-ink-soft">
+                    <td className="hidden whitespace-nowrap px-4 py-3 text-ink-soft sm:table-cell">
                       {new Date(p.created_at).toLocaleDateString("en-GB", {
                         day: "numeric",
                         month: "short",
