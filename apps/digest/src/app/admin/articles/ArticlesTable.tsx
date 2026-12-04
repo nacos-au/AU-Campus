@@ -541,7 +541,8 @@ export function ArticlesTable({
             );
             const party = mine || collab;
             const canEdit =
-              isStaff || (party && eff.status !== "awaiting_editor");
+              eff.status !== "awaiting_editor" &&
+              (isStaff || party);
             const review = awaitingMe(a);
             return (
               <div key={a.id} className="py-4">

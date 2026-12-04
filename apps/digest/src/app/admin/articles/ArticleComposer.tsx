@@ -99,7 +99,7 @@ export function ArticleComposer({
   const articleIdRef = useRef<string | null>(article?.id ?? null);
   const dirtyRef = useRef(false);
   const savingRef = useRef(false);
-  const { prompt } = useConfirm();
+  const { confirm, prompt } = useConfirm();
 
   const initial = revision ?? article;
   const [title, setTitle] = useState(initial?.title ?? "");
@@ -122,6 +122,11 @@ export function ArticleComposer({
     initial?.section_id ?? ""
   );
   const isOwner = !article || article.author_id === userId;
+  const canWithdraw =
+    Boolean(article) &&
+    isOwner &&
+    (article?.status === "awaiting_editor" ||
+      article?.status === "awaiting_writer");
   const [language, setLanguage] = useState(initial?.language ?? "en");
   const [coverUrl, setCoverUrl] = useState(initial?.cover_url ?? "");
   const [coverCaption, setCoverCaption] = useState(
@@ -362,6 +367,11 @@ export function ArticleComposer({
 
   const persist = useCallback(
     async (opts?: { requireHeadline?: boolean }): Promise<string> => {
+      if (locked) {
+        throw new Error(
+          "This piece is with the editor. Withdraw it to draft before editing."
+        );
+      }
       const requireHeadline = opts?.requireHeadline ?? false;
       const resolvedSeries = await resolveSeriesId();
       const p = payload(resolvedSeries);
@@ -445,6 +455,7 @@ export function ArticleComposer({
       coverCaption,
       isLive,
       language,
+      locked,
       resolvedSection,
       sections,
       soleEditor,
@@ -472,6 +483,22 @@ export function ArticleComposer({
       setNotice("Draft saved.");
       setLastSavedAt(new Date());
       syncEditUrl(id);
+    },
+    onError: (e: Error) => setError(e.message),
+  });
+
+  const withdraw = useMutation({
+    mutationFn: async () => {
+      if (!article?.id) throw new Error("No article to withdraw.");
+      const { error: err } = await supabase.rpc("withdraw_article", {
+        p_article_id: article.id,
+      });
+      if (err) throw err;
+    },
+    onSuccess: () => {
+      setError(null);
+      router.push("/admin/articles?filter=draft");
+      router.refresh();
     },
     onError: (e: Error) => setError(e.message),
   });
@@ -768,17 +795,43 @@ export function ArticleComposer({
       </div>
 
       {locked && (
-        <p className="mx-4 mt-4 border border-rule-dark bg-gray-50 px-3 py-2 text-sm text-ink-soft sm:mx-0">
-          This piece is with the editor. You can edit again if they send it
-          back. Use{" "}
-          <Link
-            href={article ? `/admin/review/${article.id}` : "/admin/articles"}
-            className="font-semibold text-accent underline underline-offset-2"
-          >
-            Feedback
-          </Link>{" "}
-          to read comments and version history.
-        </p>
+        <div className="mx-4 mt-4 border border-rule-dark bg-gray-50 px-3 py-3 text-sm text-ink-soft sm:mx-0">
+          <p>
+            This piece is with the editor — editing is locked.{" "}
+            {canWithdraw
+              ? "Withdraw it to draft to make changes, then resubmit. Or wait if they send it back for revisions."
+              : "You can edit again if they send it back for revisions."}{" "}
+            Use{" "}
+            <Link
+              href={article ? `/admin/review/${article.id}` : "/admin/articles"}
+              className="font-semibold text-accent underline underline-offset-2"
+            >
+              Feedback
+            </Link>{" "}
+            to read comments and version history.
+          </p>
+          {canWithdraw && (
+            <button
+              type="button"
+              disabled={withdraw.isPending}
+              onClick={async () => {
+                if (
+                  !(await confirm({
+                    title: `Withdraw “${article?.title || "this piece"}”?`,
+                    body: "Pulls it out of the editor queue and returns it to your drafts so you can edit and resubmit. Review comments are cleared; the assigned editor is notified.",
+                    confirmLabel: "Withdraw to draft",
+                    danger: true,
+                  }))
+                )
+                  return;
+                withdraw.mutate();
+              }}
+              className="mt-3 border border-red-700 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-red-700 hover:bg-red-700 hover:text-white disabled:opacity-50"
+            >
+              {withdraw.isPending ? "Withdrawing…" : "Withdraw to draft"}
+            </button>
+          )}
+        </div>
       )}
 
       {article?.status === "awaiting_writer" && (

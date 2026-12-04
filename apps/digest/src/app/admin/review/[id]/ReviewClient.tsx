@@ -593,6 +593,25 @@ export function ReviewClient({
     router.refresh();
   }
 
+  async function withdrawToDraft() {
+    setError(null);
+    const ok = await confirm({
+      title: `Withdraw “${content.title || "this piece"}”?`,
+      body: "Pulls it out of the editor queue and returns it to your drafts so you can edit and resubmit. Review comments are cleared; the assigned editor is notified.",
+      confirmLabel: "Withdraw to draft",
+      danger: true,
+    });
+    if (!ok) return;
+    setBusy(true);
+    const { error } = await supabase.rpc("withdraw_article", {
+      p_article_id: articleId,
+    });
+    setBusy(false);
+    if (error) return setError(error.message);
+    router.push("/admin/articles?filter=draft");
+    router.refresh();
+  }
+
   async function submitRevisions() {
     setError(null);
     try {
@@ -1297,6 +1316,30 @@ export function ReviewClient({
             Submit revisions
           </button>
         )}
+
+        {isAuthor &&
+          (state === "awaiting_editor" || state === "awaiting_writer") && (
+            <div
+              className={
+                canEditBody || state === "awaiting_editor" ? "mt-5" : "mt-2"
+              }
+            >
+              {state === "awaiting_editor" && (
+                <p className="mb-2 text-[11px] text-ink-soft">
+                  Editing is locked while this is with the editor. Withdraw to
+                  draft if you need to change the copy, then resubmit.
+                </p>
+              )}
+              <button
+                type="button"
+                onClick={() => void withdrawToDraft()}
+                disabled={busy}
+                className="block w-full border border-red-700 py-3 text-center text-xs font-semibold uppercase tracking-wider text-red-700 hover:bg-red-700 hover:text-white disabled:opacity-50"
+              >
+                Withdraw to draft
+              </button>
+            </div>
+          )}
 
         {isAuthor && state !== "awaiting_editor" && (
           <Link

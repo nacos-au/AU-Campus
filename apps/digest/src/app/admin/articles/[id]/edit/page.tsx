@@ -47,8 +47,9 @@ export default async function EditArticlePage({
 
   const withEditor =
     article.status === "awaiting_editor" || rev?.state === "awaiting_editor";
-  const locked =
-    withEditor && article.author_id === profile.id && !isStaff;
+  // Everyone — including staff authors — must withdraw (or wait for
+  // request-changes) before editing content that is with the editor.
+  const locked = withEditor;
 
   return (
     <ArticleComposer
