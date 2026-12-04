@@ -193,6 +193,42 @@ export function ArticlesTable({
     onSettled: refresh,
   });
 
+  /** Homepage reads article flags; slots are a best-effort mirror for Front page. */
+  async function syncFrontSlot(
+    kind: "top_news" | "breaking",
+    articleId: string,
+    on: boolean
+  ) {
+    if (on) {
+      const { data: existing } = await supabase
+        .from("front_page_slots")
+        .select("position, article_id")
+        .eq("kind", kind);
+      if (existing?.some((s) => s.article_id === articleId)) return;
+      const used = new Set((existing ?? []).map((s) => s.position));
+      let pos = 1;
+      while (pos <= 5 && used.has(pos)) pos += 1;
+      if (pos > 5) return;
+      await supabase.rpc("set_front_page_slot", {
+        p_kind: kind,
+        p_article_id: articleId,
+        p_position: pos,
+      });
+      return;
+    }
+    const { data: slots } = await supabase
+      .from("front_page_slots")
+      .select("position")
+      .eq("kind", kind)
+      .eq("article_id", articleId);
+    for (const s of slots ?? []) {
+      await supabase.rpc("clear_front_page_slot", {
+        p_kind: kind,
+        p_position: s.position,
+      });
+    }
+  }
+
   const toggleFeatured = useMutation({
     mutationFn: async (vars: { id: string; featured: boolean }) => {
       if (vars.featured) {
@@ -202,54 +238,13 @@ export function ArticlesTable({
             "Top News needs a cover photo. Add art in the editor first."
           );
         }
-        const { data: existing, error: slotErr } = await supabase
-          .from("front_page_slots")
-          .select("position, article_id")
-          .eq("kind", "top_news");
-        if (slotErr) throw slotErr;
-        if (existing?.some((s) => s.article_id === vars.id)) {
-          const { error } = await supabase
-            .from("articles")
-            .update({ featured: true })
-            .eq("id", vars.id);
-          if (error) throw error;
-          return;
-        }
-        const used = new Set((existing ?? []).map((s) => s.position));
-        let pos = 1;
-        while (pos <= 5 && used.has(pos)) pos += 1;
-        if (pos > 5) {
-          throw new Error(
-            "Top News is full (5 stories). Clear one on Front page, or unfeature another."
-          );
-        }
-        const { error } = await supabase.rpc("set_front_page_slot", {
-          p_kind: "top_news",
-          p_article_id: vars.id,
-          p_position: pos,
-        });
-        if (error) throw error;
-        return;
-      }
-
-      const { data: slots, error: findErr } = await supabase
-        .from("front_page_slots")
-        .select("position")
-        .eq("kind", "top_news")
-        .eq("article_id", vars.id);
-      if (findErr) throw findErr;
-      for (const s of slots ?? []) {
-        const { error } = await supabase.rpc("clear_front_page_slot", {
-          p_kind: "top_news",
-          p_position: s.position,
-        });
-        if (error) throw error;
       }
       const { error } = await supabase
         .from("articles")
-        .update({ featured: false })
+        .update({ featured: vars.featured })
         .eq("id", vars.id);
       if (error) throw error;
+      await syncFrontSlot("top_news", vars.id, vars.featured);
     },
     onError: (e: Error) => setError(e.message),
     onSettled: refresh,
@@ -257,55 +252,12 @@ export function ArticlesTable({
 
   const toggleBreaking = useMutation({
     mutationFn: async (vars: { id: string; breaking: boolean }) => {
-      if (vars.breaking) {
-        const { data: existing, error: slotErr } = await supabase
-          .from("front_page_slots")
-          .select("position, article_id")
-          .eq("kind", "breaking");
-        if (slotErr) throw slotErr;
-        if (existing?.some((s) => s.article_id === vars.id)) {
-          const { error } = await supabase
-            .from("articles")
-            .update({ breaking: true })
-            .eq("id", vars.id);
-          if (error) throw error;
-          return;
-        }
-        const used = new Set((existing ?? []).map((s) => s.position));
-        let pos = 1;
-        while (pos <= 5 && used.has(pos)) pos += 1;
-        if (pos > 5) {
-          throw new Error(
-            "Breaking is full (5 stories). Clear one on Front page first."
-          );
-        }
-        const { error } = await supabase.rpc("set_front_page_slot", {
-          p_kind: "breaking",
-          p_article_id: vars.id,
-          p_position: pos,
-        });
-        if (error) throw error;
-        return;
-      }
-
-      const { data: slots, error: findErr } = await supabase
-        .from("front_page_slots")
-        .select("position")
-        .eq("kind", "breaking")
-        .eq("article_id", vars.id);
-      if (findErr) throw findErr;
-      for (const s of slots ?? []) {
-        const { error } = await supabase.rpc("clear_front_page_slot", {
-          p_kind: "breaking",
-          p_position: s.position,
-        });
-        if (error) throw error;
-      }
       const { error } = await supabase
         .from("articles")
-        .update({ breaking: false })
+        .update({ breaking: vars.breaking })
         .eq("id", vars.id);
       if (error) throw error;
+      await syncFrontSlot("breaking", vars.id, vars.breaking);
     },
     onError: (e: Error) => setError(e.message),
     onSettled: refresh,
