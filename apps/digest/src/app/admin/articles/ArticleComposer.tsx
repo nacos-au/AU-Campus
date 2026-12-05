@@ -39,6 +39,8 @@ import { ShareDraftPanel } from "./ShareDraftPanel";
 
 const EMPTY_DOC = { type: "doc", content: [] };
 const AUTOSAVE_MS = 2000;
+/** Sentinel select value — shows the “new series” title field. */
+const SERIES_CREATE = "__create__";
 
 function Btn({
   active,
@@ -109,6 +111,7 @@ export function ArticleComposer({
     (initial as Article | null)?.series_id ?? ""
   );
   const [seriesTitle, setSeriesTitle] = useState("");
+  const [creatingSeries, setCreatingSeries] = useState(false);
   const [collaborators, setCollaborators] = useState<
     {
       user_id: string;
@@ -309,7 +312,8 @@ export function ArticleComposer({
   }
 
   async function resolveSeriesId(): Promise<string | null> {
-    if (seriesId) return seriesId;
+    if (!creatingSeries && seriesId) return seriesId;
+    if (!creatingSeries) return null;
     const titleText = seriesTitle.trim();
     if (!titleText) return null;
     const { data, error } = await supabase.rpc("ensure_article_series", {
@@ -321,6 +325,7 @@ export function ArticleComposer({
     if (row?.id) {
       setSeriesId(row.id);
       setSeriesTitle("");
+      setCreatingSeries(false);
       return row.id;
     }
     return null;
@@ -449,6 +454,7 @@ export function ArticleComposer({
       article,
       seriesId,
       seriesTitle,
+      creatingSeries,
       collaborators,
       isOwner,
       coverUrl,
@@ -964,12 +970,13 @@ export function ArticleComposer({
                   ...collaborators.map((c) => c.display_name),
                 ])}
               </span>
-              {(seriesId || seriesTitle.trim()) && (
+              {(seriesId || (creatingSeries && seriesTitle.trim())) && (
                 <>
                   {" · "}
                   <span className="font-semibold text-ink">
-                    {seriesOptions.find((s) => s.id === seriesId)?.title ||
-                      seriesTitle.trim()}
+                    {creatingSeries
+                      ? seriesTitle.trim()
+                      : seriesOptions.find((s) => s.id === seriesId)?.title}
                   </span>
                 </>
               )}
@@ -1018,13 +1025,22 @@ export function ArticleComposer({
               <label className="block text-xs font-semibold uppercase tracking-wide text-ink-soft sm:col-span-2">
                 Series (optional)
                 <select
-                  value={seriesId}
+                  value={creatingSeries ? SERIES_CREATE : seriesId}
+                  disabled={locked}
                   onChange={(e) => {
-                    setSeriesId(e.target.value);
-                    setSeriesTitle("");
+                    const v = e.target.value;
+                    if (v === SERIES_CREATE) {
+                      setCreatingSeries(true);
+                      setSeriesId("");
+                      setSeriesTitle("");
+                    } else {
+                      setCreatingSeries(false);
+                      setSeriesId(v);
+                      setSeriesTitle("");
+                    }
                     markDirty();
                   }}
-                  className="mt-1 block w-full border border-rule-dark px-3 py-2 text-sm text-ink"
+                  className="mt-1 block w-full border border-rule-dark px-3 py-2 text-sm text-ink disabled:opacity-60"
                 >
                   <option value="">No series</option>
                   {seriesOptions.map((s) => (
@@ -1032,21 +1048,30 @@ export function ArticleComposer({
                       {s.title}
                     </option>
                   ))}
+                  <option value={SERIES_CREATE}>Start a new series…</option>
                 </select>
               </label>
-              {!seriesId && (
+              {creatingSeries && (
                 <label className="block text-xs font-semibold uppercase tracking-wide text-ink-soft sm:col-span-2">
-                  Or start a new series
+                  New series name
                   <input
                     value={seriesTitle}
+                    disabled={locked}
                     onChange={(e) => {
                       setSeriesTitle(e.target.value);
                       markDirty();
                     }}
                     placeholder="e.g. Feminism"
-                    className="mt-1 block w-full border border-rule-dark px-3 py-2 text-sm text-ink"
+                    className="mt-1 block w-full border border-rule-dark px-3 py-2 text-sm text-ink disabled:opacity-60"
                   />
                 </label>
+              )}
+              {isLive && !locked && (
+                <p className="text-xs text-ink-soft sm:col-span-2">
+                  On a live story, changing or removing the series is saved as an
+                  edit — submit it for review (or it applies when you save if
+                  you’re the sole editor).
+                </p>
               )}
               <div className="sm:col-span-2">
                 <p className="text-xs font-semibold uppercase tracking-wide text-ink-soft">
